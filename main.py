@@ -74,6 +74,13 @@ class SemanticSearchEngine:
                 results = elasticsearch_service.hybrid_search(query, embedding_service, top_k)
             elif search_type == "text":
                 results = elasticsearch_service.text_search(query, top_k)
+            elif search_type == "qdrant":
+                query_embedding = embedding_service.get_embedding(query)
+                if query_embedding is not None:
+                    results = qdrant_service.semantic_search(query_embedding.tolist(), top_k)
+                else:
+                    logger.error("Qdrant için embedding oluşturulamadı")
+                    return []
             else:
                 logger.error(f"Bilinmeyen arama türü: {search_type}")
                 return []
