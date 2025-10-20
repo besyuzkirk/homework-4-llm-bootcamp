@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantik Arama Motoru</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --secondary-black: #1a1a1a;
+            --dark-gray: #2d2d2d;
+            --medium-gray: #404040;
+            --light-gray: #666666;
+            --border-gray: #e0e0e0;
+            --background-gray: #f8f9fa;
+            --white: #ffffff;
+            --accent-gray: #8a8a8a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--white);
+            color: var(--primary-black);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            background: var(--white);
+            border-radius: 0;
+            box-shadow: none;
+            margin: 0;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--primary-black);
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+        
+        .header p {
+            color: var(--light-gray);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        .stats-card, .search-box {
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.2s ease;
+        }
+        
+        .stats-card:hover, .search-box:hover {
+            border-color: var(--medium-gray);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .stats-card h5 {
+            color: var(--primary-black);
+            font-weight: 500;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 200;
+            color: var(--primary-black);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+        
+        .search-input {
+            border: 1px solid var(--border-gray);
+            border-radius: 6px;
+            font-size: 1rem;
+            padding: 15px 20px;
+            background: var(--white);
+            color: var(--primary-black);
+            transition: all 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-black);
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+        }
+        
+        .search-btn {
+            background: var(--primary-black);
+            border: 1px solid var(--primary-black);
+            border-radius: 6px;
+            padding: 15px 30px;
+            font-weight: 500;
+            color: var(--white);
+            transition: all 0.2s ease;
+        }
+        
+        .search-btn:hover {
+            background: var(--secondary-black);
+            border-color: var(--secondary-black);
+            color: var(--white);
+        }
+        
+        .search-type-btn {
+            border: 1px solid var(--border-gray);
+            background: var(--white);
+            color: var(--light-gray);
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin: 5px;
+            transition: all 0.2s ease;
+            font-weight: 400;
+        }
+        
+        .search-type-btn.active {
+            background: var(--primary-black);
+            color: var(--white);
+            border-color: var(--primary-black);
+        }
+        
+        .search-type-btn:hover:not(.active) {
+            border-color: var(--medium-gray);
+            color: var(--primary-black);
+        }
+        
+        .result-card {
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+        }
+        
+        .result-card:hover {
+            border-color: var(--medium-gray);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        
+        .result-score {
+            background: var(--dark-gray);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .result-text {
+            color: var(--primary-black);
+            line-height: 1.7;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+        
+        .result-meta {
+            color: var(--light-gray);
+            font-size: 0.85rem;
+        }
+        
+        .process-btn {
+            background: var(--primary-black);
+            border: 1px solid var(--primary-black);
+            border-radius: 6px;
+            padding: 12px 25px;
+            font-weight: 500;
+            color: var(--white);
+            transition: all 0.2s ease;
+        }
+        
+        .process-btn:hover {
+            background: var(--secondary-black);
+            border-color: var(--secondary-black);
+            color: var(--white);
+        }
+        
+        .file-input {
+            border: 1px solid var(--border-gray);
+            border-radius: 6px;
+            padding: 10px;
+            background: var(--white);
+            color: var(--primary-black);
+        }
+        
+        .file-input:focus {
+            outline: none;
+            border-color: var(--primary-black);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner-border {
+            color: var(--primary-black);
+        }
+        
+        .alert {
+            border-radius: 6px;
+            border: none;
+            padding: 15px 20px;
+        }
+        
+        .alert-success {
+            background: #f0f9f0;
+            color: #2d5a2d;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .alert-danger {
+            background: #fdf2f2;
+            color: #c53030;
+            border-left: 4px solid #f56565;
+        }
+        
+        .alert-warning {
+            background: #fffbf0;
+            color: #b7791f;
+            border-left: 4px solid #f6ad55;
+        }
+        
+        .alert-info {
+            background: #f0f9ff;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+        
+        .progress {
+            height: 6px;
+            background: var(--border-gray);
+            border-radius: 3px;
+        }
+        
+        .progress-bar {
+            background: var(--primary-black);
+            border-radius: 3px;
+        }
+        
+        mark {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-card, .search-box {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header">
+                <h1><i class="fas fa-search"></i> Semantik Arama Motoru</h1>
+                <p>Belgelerinizde anlamsal arama yapın</p>
+            </div>
+            
+            <div class="stats-card">
+                <h5><i class="fas fa-chart-bar"></i> Sistem İstatistikleri</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-number" id="total-docs">-</div>
+                            <div class="stat-label">Toplam Belge</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-number" id="es-docs">-</div>
+                            <div class="stat-label">ElasticSearch</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-number" id="qdrant-docs">-</div>
+                            <div class="stat-label">Qdrant</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn process-btn" onclick="processDocuments()">
+                        <i class="fas fa-sync"></i> Belgeleri İşle
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-card">
+                <h5><i class="fas fa-upload"></i> Dosya Yükle</h5>
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="file" class="form-control file-input" id="fileUpload" 
+                               accept=".pdf,.docx,.txt" multiple>
+                        <small style="color: var(--light-gray); margin-top: 8px; display: block;">PDF, Word (.docx) ve metin (.txt) dosyaları desteklenir</small>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn process-btn w-100" onclick="uploadFiles()">
+                            <i class="fas fa-upload"></i> Yükle
+                        </button>
+                    </div>
+                </div>
+                <div id="uploadProgress" class="mt-3" style="display: none;">
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <small style="color: var(--light-gray); margin-top: 8px; display: block;">Dosyalar yükleniyor...</small>
+                </div>
+            </div>
+            
+            <div class="search-box">
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control search-input" id="searchQuery" 
+                               placeholder="Arama sorgunuzu yazın... (örn: yapay zeka nedir?)">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn search-btn w-100" onclick="performSearch()">
+                            <i class="fas fa-search"></i> Ara
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <label style="color: var(--primary-black); font-weight: 500; margin-bottom: 10px; display: block;">Arama Türü:</label>
+                    <div class="d-flex flex-wrap">
+                        <button class="btn search-type-btn active" data-type="semantic">
+                            <i class="fas fa-brain"></i> Semantik
+                        </button>
+                        <button class="btn search-type-btn" data-type="hybrid">
+                            <i class="fas fa-layer-group"></i> Hibrit
+                        </button>
+                        <button class="btn search-type-btn" data-type="text">
+                            <i class="fas fa-font"></i> Metin
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Yükleniyor...</span>
+                </div>
+                <p style="color: var(--light-gray); margin-top: 15px;">Arama yapılıyor...</p>
+            </div>
+            
+            <div id="results"></div>
+            
+            <div id="alerts"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentSearchType = 'semantic';
+        
+        // Sayfa yüklendiğinde istatistikleri getir
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            
+            // Arama türü butonları
+            document.querySelectorAll('.search-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.search-type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentSearchType = this.dataset.type;
+                });
+            });
+            
+            // Enter tuşu ile arama
+            document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        });
+        
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('total-docs').textContent = data.stats.total_documents || 0;
+                        document.getElementById('es-docs').textContent = data.stats.elasticsearch.total_docs || 0;
+                        document.getElementById('qdrant-docs').textContent = data.stats.qdrant.points_count || 0;
+                    }
+                })
+                .catch(error => {
+                    console.error('İstatistik yükleme hatası:', error);
+                });
+        }
+        
+        function processDocuments() {
+            const btn = document.querySelector('.process-btn');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> İşleniyor...';
+            btn.disabled = true;
+            
+            fetch('/api/process_documents', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', 'Belgeler başarıyla işlendi!');
+                    loadStats();
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                showAlert('danger', 'Belge işleme hatası: ' + error.message);
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+        
+        function performSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            
+            if (!query) {
+                showAlert('warning', 'Lütfen arama sorgusu girin!');
+                return;
+            }
+            
+            // Yükleme göster
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+            
+            fetch('/api/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    query: query,
+                    search_type: currentSearchType,
+                    top_k: 10
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    displayResults(data.results, data.query, data.search_type);
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                showAlert('danger', 'Arama hatası: ' + error.message);
+            });
+        }
+        
+        function displayResults(results, query, searchType) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (results.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="search-box">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            "${query}" sorgusu için sonuç bulunamadı.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div class="search-box">
+                    <h5 style="color: var(--primary-black); margin-bottom: 15px;"><i class="fas fa-list"></i> Arama Sonuçları</h5>
+                    <p style="color: var(--light-gray); margin-bottom: 0;">
+                        "${query}" için ${results.length} sonuç bulundu 
+                        (${searchType} arama)
+                    </p>
+                </div>
+            `;
+            
+            results.forEach((result, index) => {
+                html += `
+                    <div class="result-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 style="color: var(--primary-black); margin-bottom: 0; font-weight: 500;">
+                                <i class="fas fa-file-alt"></i> ${result.filename}
+                            </h6>
+                            <span class="result-score">${result.score.toFixed(4)}</span>
+                        </div>
+                        <div class="result-text">
+                            ${highlightText(result.text, query)}
+                        </div>
+                        <div class="result-meta">
+                            <small>
+                                <i class="fas fa-layer-group"></i> Parça ${result.chunk_index + 1}/${result.total_chunks}
+                            </small>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function highlightText(text, query) {
+            const words = query.toLowerCase().split(' ');
+            let highlightedText = text;
+            
+            words.forEach(word => {
+                if (word.length > 2) {
+                    const regex = new RegExp(`(${word})`, 'gi');
+                    highlightedText = highlightedText.replace(regex, '<mark>$1</mark>');
+                }
+            });
+            
+            return highlightedText;
+        }
+        
+        function uploadFiles() {
+            const fileInput = document.getElementById('fileUpload');
+            const files = fileInput.files;
+            
+            if (files.length === 0) {
+                showAlert('warning', 'Lütfen yüklenecek dosya seçin!');
+                return;
+            }
+            
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            
+            // Progress bar'ı göster
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressBar = progressDiv.querySelector('.progress-bar');
+            progressDiv.style.display = 'block';
+            progressBar.style.width = '0%';
+            
+            fetch('/api/upload_files', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                progressDiv.style.display = 'none';
+                
+                if (data.success) {
+                    if (data.processed) {
+                        showAlert('success', `${data.uploaded_count} dosya yüklendi ve işlendi!`);
+                    } else {
+                        showAlert('warning', `${data.uploaded_count} dosya yüklendi ama işleme başarısız!`);
+                    }
+                    loadStats();
+                    // Dosya input'unu temizle
+                    fileInput.value = '';
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                progressDiv.style.display = 'none';
+                showAlert('danger', 'Dosya yükleme hatası: ' + error.message);
+            });
+        }
+        
+        function showAlert(type, message) {
+            const alertsDiv = document.getElementById('alerts');
+            const alertId = 'alert-' + Date.now();
+            
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            alertsDiv.innerHTML = alertHtml;
+            
+            // 5 saniye sonra otomatik kapat
+            setTimeout(() => {
+                const alertElement = document.getElementById(alertId);
+                if (alertElement) {
+                    const bsAlert = new bootstrap.Alert(alertElement);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Test PDF Dosyası İçeriği
+
+Bu bir test dosyasıdır. Semantik arama motoru için PDF yükleme özelliğini test etmek amacıyla oluşturulmuştur.
+
+İçerik:
+- Yapay zeka teknolojileri
+- Makine öğrenmesi algoritmaları  
+- Derin öğrenme modelleri
+- Doğal dil işleme teknikleri
+
+Bu dosya, sistemin PDF dosyalarını doğru şekilde okuyup işleyebildiğini test etmek için kullanılacaktır.
